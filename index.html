@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cpl. Robert G. Craighead — 47th Bombardment Group Route Map, 1941–1945</title>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Georgia, 'Times New Roman', serif;
+  background: #14110e;
+  color: #d4c5a0;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ───────────────────────────────────── */
+header {
+  background: rgba(14, 11, 8, 0.95);
+  padding: 8px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #3a3228;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+.title-block h1 {
+  font-size: 16px;
+  font-weight: normal;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: #d4c5a0;
+}
+
+.title-block h2 {
+  font-size: 11px;
+  font-weight: normal;
+  color: #7a7060;
+  letter-spacing: 1px;
+  margin-top: 1px;
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+button {
+  background: #2a2520;
+  border: 1px solid #4a4238;
+  color: #c4b898;
+  padding: 5px 13px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+  border-radius: 2px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+button:hover { background: #3a3530; border-color: #5a5248; }
+button.active { background: #4a4238; border-color: #7a7060; color: #e4d5b0; }
+
+select {
+  background: #2a2520;
+  border: 1px solid #4a4238;
+  color: #c4b898;
+  padding: 4px 8px;
+  font-family: Georgia, serif;
+  font-size: 11px;
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+/* ── Map ──────────────────────────────────────── */
+#map-container {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: #0e1a26;
+}
+
+svg#map {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.sphere { fill: #12202e; }
+.graticule { fill: none; stroke: rgba(180, 170, 150, 0.06); stroke-width: 0.5; }
+.land { fill: #3d3628; stroke: #564e3e; stroke-width: 0.4; }
+.border { fill: none; stroke: #4a4438; stroke-width: 0.3; stroke-dasharray: 2 1; }
+
+.route-segment {
+  fill: none;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.85;
+  vector-effect: non-scaling-stroke;
+}
+
+.route-segment.sea { stroke-dasharray: 8 5; }
+
+.land, .border, .graticule, .sphere {
+  vector-effect: non-scaling-stroke;
+}
+
+.marker-ring {
+  fill: none;
+  stroke-width: 1.5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.marker-bg {
+  stroke: #14110e;
+  stroke-width: 2;
+  cursor: pointer;
+  transition: r 0.2s;
+}
+
+.marker-label {
+  font-size: 10.5px;
+  fill: #fff;
+  text-anchor: middle;
+  dominant-baseline: central;
+  font-family: 'Courier New', Courier, monospace;
+  font-weight: bold;
+  pointer-events: none;
+}
+
+.map-label {
+  fill: rgba(180, 170, 150, 0.35);
+  font-family: Georgia, serif;
+  text-anchor: middle;
+  pointer-events: none;
+  letter-spacing: 3px;
+}
+
+.map-label.water {
+  fill: rgba(100, 140, 170, 0.2);
+  font-style: italic;
+  letter-spacing: 5px;
+}
+
+
+/* ── Tooltip ──────────────────────────────────── */
+#tooltip {
+  position: absolute;
+  display: none;
+  background: rgba(14, 11, 8, 0.94);
+  border: 1px solid #5a4f40;
+  padding: 10px 14px;
+  font-size: 12px;
+  max-width: 300px;
+  pointer-events: none;
+  z-index: 50;
+  border-radius: 2px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.tt-phase {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 4px;
+  font-family: 'Courier New', monospace;
+}
+
+.tt-name {
+  font-size: 14px;
+  color: #e4d5b0;
+  margin-bottom: 2px;
+}
+
+.tt-date {
+  color: #8a7e68;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.tt-note {
+  font-size: 10px;
+  color: #8a7e68;
+  font-style: italic;
+  line-height: 1.4;
+}
+
+/* ── Info Panel ───────────────────────────────── */
+#info-panel {
+  position: absolute;
+  top: 60px;
+  right: 16px;
+  width: 310px;
+  max-height: calc(100% - 80px);
+  overflow-y: auto;
+  background: rgba(14, 11, 8, 0.94);
+  border: 1px solid #3a3228;
+  padding: 14px 16px;
+  z-index: 15;
+  border-radius: 2px;
+  display: none;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+}
+
+#info-panel::-webkit-scrollbar { width: 4px; }
+#info-panel::-webkit-scrollbar-track { background: transparent; }
+#info-panel::-webkit-scrollbar-thumb { background: #3a3228; border-radius: 2px; }
+
+#info-panel .phase-badge {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  font-family: 'Courier New', monospace;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  display: inline-block;
+  border-radius: 2px;
+}
+
+#info-panel .loc-name {
+  font-size: 16px;
+  color: #e4d5b0;
+  margin-bottom: 2px;
+  line-height: 1.3;
+}
+
+#info-panel .loc-detail { font-size: 12px; color: #8a7e68; margin-bottom: 8px; }
+#info-panel .loc-date { font-size: 13px; color: #c4b898; margin-bottom: 4px; }
+#info-panel .loc-conf { font-size: 10px; color: #7a7060; font-style: italic; line-height: 1.4; }
+#info-panel .loc-num { font-size: 11px; color: #5a5248; margin-top: 8px; font-family: 'Courier New', monospace; }
+#info-panel .loc-narrative {
+  font-size: 12px;
+  color: #a09580;
+  line-height: 1.55;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2a2520;
+}
+#info-panel .loc-narrative em { color: #c4b898; font-style: italic; }
+#info-panel .loc-narrative strong { color: #d4c5a0; font-weight: normal; }
+#info-panel .btn-close {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: none;
+  border: none;
+  color: #5a5248;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 2px 6px;
+  line-height: 1;
+}
+#info-panel .btn-close:hover { color: #a09580; }
+
+/* ── Legend ────────────────────────────────────── */
+#legend {
+  position: absolute;
+  bottom: 56px;
+  left: 16px;
+  background: rgba(14, 11, 8, 0.92);
+  border: 1px solid #3a3228;
+  padding: 10px 14px;
+  z-index: 15;
+  border-radius: 2px;
+  font-size: 11px;
+}
+
+#legend h4 {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 8px;
+  color: #7a7060;
+  font-family: 'Courier New', monospace;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  color: #a09580;
+}
+
+.legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.legend-line-sample {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #2a2520;
+  color: #7a7060;
+  font-size: 10px;
+}
+
+.legend-line-sample svg {
+  flex-shrink: 0;
+}
+
+/* ── Tour Bar ─────────────────────────────────── */
+#tour-bar {
+  background: rgba(14, 11, 8, 0.95);
+  border-top: 1px solid #3a3228;
+  padding: 6px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 20;
+  flex-shrink: 0;
+}
+
+#btn-tour {
+  font-size: 14px;
+  padding: 4px 16px;
+  min-width: 70px;
+}
+
+#progress-container {
+  flex: 1;
+  height: 4px;
+  background: #2a2520;
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+}
+
+#progress-fill {
+  height: 100%;
+  background: #7a7060;
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.3s;
+}
+
+#progress-container .tick {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 8px;
+  background: #3a3228;
+  border-radius: 1px;
+}
+
+#tour-status {
+  font-size: 11px;
+  color: #8a7e68;
+  min-width: 180px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Pulse animation ──────────────────────────── */
+@keyframes pulse-ring {
+  0%   { r: 11; opacity: 0.7; }
+  100% { r: 26; opacity: 0; }
+}
+
+.marker-ring.active {
+  opacity: 1;
+  animation: pulse-ring 1.5s ease-out infinite;
+}
+
+/* ── Loading ──────────────────────────────────── */
+#loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #14110e;
+  z-index: 100;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: #7a7060;
+}
+
+#loading.fade-out {
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="title-block">
+      <h1>Cpl. Robert G. Craighead</h1>
+      <h2>47th Bombardment Group (Light) &bull; Mediterranean Theater &bull; 1941&ndash;1945</h2>
+    </div>
+    <div class="controls">
+      <button id="btn-med" title="Zoom to Mediterranean Theater">Mediterranean</button>
+      <button id="btn-africa" title="Zoom to North Africa">N. Africa</button>
+      <button id="btn-italy" title="Zoom to Italy">Italy</button>
+      <button id="btn-full" title="Zoom to show full route including USA">Full Route</button>
+    </div>
+  </header>
+
+  <div id="map-container">
+    <svg id="map"></svg>
+    <div id="tooltip"></div>
+    <div id="info-panel"></div>
+    <div id="legend">
+      <h4>Campaign Phases</h4>
+      <div id="legend-phases"></div>
+      <div class="legend-line-sample">
+        <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="#7a7060" stroke-width="2"/></svg>
+        <span>Overland</span>
+      </div>
+      <div class="legend-line-sample">
+        <svg width="28" height="10"><line x1="0" y1="5" x2="28" y2="5" stroke="#7a7060" stroke-width="2" stroke-dasharray="6 4"/></svg>
+        <span>Sea crossing</span>
+      </div>
+    </div>
+    <div id="loading">LOADING MAP&hellip;</div>
+  </div>
+
+  <div id="tour-bar">
+    <button id="btn-tour">&#9654; Tour</button>
+    <div id="progress-container">
+      <div id="progress-fill"></div>
+    </div>
+    <span id="tour-status">Click Tour to follow the route</span>
+    <select id="speed-select" title="Tour speed">
+      <option value="3500">Slow</option>
+      <option value="2000" selected>Normal</option>
+      <option value="1000">Fast</option>
+    </select>
+  </div>
+</div>
+
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script>
+// ════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════
+
+const PHASES = [
+  { id: 'usa',         name: 'Pre-deployment (USA)',       color: '#8b9d6a' },
+  { id: 'atlantic',    name: 'Atlantic Crossing',          color: '#5b8ab5' },
+  { id: 'africa',      name: 'North Africa',               color: '#d4a054' },
+  { id: 'sicily',      name: 'Sicily',                     color: '#cc7a44' },
+  { id: 'italy',       name: 'Italy — South to North',     color: '#5aaa7a' },
+  { id: 'corsica',     name: 'Corsica & Southern France',  color: '#9a7acd' },
+  { id: 'italy-final', name: 'Italy — Final Phase',        color: '#c46a5a' },
+  { id: 'return',      name: 'Return to USA',              color: '#8b9d6a' }
+];
+
+const phaseMap = Object.fromEntries(PHASES.map(p => [p.id, p]));
+
+const LOCATIONS = [
+  { id:1,  name:'Fort Benjamin Harrison',     detail:'Indiana',                  date:'Jun 25, 1941',      lat:39.867, lon:-86.023,  phase:'usa',         conf:'Discharge paper (exact)',
+    narrative:'Craighead was inducted on 25 June 1941 through Selective Service Local Board No. 3, Allen County, Indiana \u2014 the Fort Wayne area. He entered active service the same day, six months before Pearl Harbor, during the massive peacetime expansion of the Army. His MOS, <strong>345 (Truck Driver, Light)</strong>, designated a soldier qualified to drive vehicles of two-and-a-half-ton capacity or less, responsible for transporting personnel and equipment, performing vehicle maintenance, operating in convoy under blackout conditions, and reading maps and overlays.' },
+  { id:2,  name:'Hammer Field',               detail:'Fresno, California',       date:'~Aug 1941',         lat:36.773, lon:-119.718, phase:'usa',         conf:'47th BG unit history (approximate)',
+    narrative:'The 47th Bombardment Group moved through several stateside bases during the eighteen months between Craighead\u2019s induction and overseas departure. Whether he joined the 47th BG at one of these training stations or was assigned as a replacement filler during the deployment phase cannot be determined from available records.' },
+  { id:3,  name:'Will Rogers Field',          detail:'Oklahoma City',            date:'~Feb 1942',         lat:35.393, lon:-97.601,  phase:'usa',         conf:'47th BG unit history (approximate)',
+    narrative:'The 47th BG continued stateside training, preparing for eventual overseas deployment. The group flew Douglas A-20 Havocs \u2014 twin-engine light attack bombers designed for low-altitude strafing and medium-altitude precision bombing.' },
+  { id:4,  name:'Greensboro-High Point AAF',  detail:'North Carolina',           date:'~Jul 1942',         lat:36.098, lon:-79.937,  phase:'usa',         conf:'47th BG unit history (approximate)',
+    narrative:'The group conducted final pre-deployment training during the Carolina Maneuvers, living in tents in pine woods. By January 1943, Craighead was clearly part of the group\u2019s personnel pipeline heading overseas.' },
+  { id:5,  name:'Fort Dix',                   detail:'New Jersey',               date:'~Jan 12\u201313, 1943',  lat:40.016, lon:-74.583,  phase:'usa',         conf:'47th BG unit history (staging)',
+    narrative:'The Second Ground Echelon \u2014 15 officers and 342 enlisted men \u2014 staged at Fort Dix before boarding the SS Monterey at the New York Port of Embarkation.' },
+  { id:6,  name:'New York Harbor',             detail:'Port of Embarkation',      date:'Jan 14, 1943',      lat:40.689, lon:-74.045,  phase:'atlantic',    conf:'Discharge paper + convoy records',
+    narrative:'The SS Monterey was a Matson Line luxury liner \u2014 originally built for Pacific cruise service in 1932 \u2014 refitted to carry approximately 3,500 troops. She sailed as part of <strong>Convoy UGF-4</strong>, a fast troop convoy of eighteen ships escorted by the battleship USS Texas, the cruiser USS Brooklyn, and roughly ten destroyers. No ships from any UGF fast convoy were lost to enemy action during the entire war \u2014 all 382 ships in 26 convoys survived.' },
+  { id:9,  name:'Casablanca',                 detail:'French Morocco',           date:'~Jan 25\u201326, 1943',  lat:33.590, lon:-7.590,   phase:'africa',      conf:'47th BG + convoy records (high confidence)',
+    narrative:'The convoy crossed the Atlantic in approximately twelve days and split near the Strait of Gibraltar. Section Two, including the Monterey, proceeded to Casablanca. The unit history describes the moment: <em>"Land was sighted in the morning of the 25th, and it took the rest of the day to ease the convoy into Casablanca harbor. By 1800 the transports were docked and at 1930 the officers and men of the 47th disembarked."</em> The main body of the 47th BG had already moved forward over 1,200 miles east.' },
+  { id:10, name:'Youks-les-Bains',            detail:'Algeria',                  date:'~mid-Feb 1943',     lat:34.470, lon:7.950,    phase:'africa',      conf:'47th BG unit history; near Tunisian border',
+    narrative:'Forward airfield near the Tunisian border where the 47th BG had been flying combat missions since mid-December 1942. Craighead and the Second Ground Echelon were trucked eastward across Morocco and Algeria \u2014 through the Atlas foothills, the high plateau, and the bleak landscapes of eastern Algeria. Supplies arrived mainly by C-47 transport, bombs were so scarce that pilots flew individually back to Algiers to scrounge loads, and German fighters strafed the airfield roughly twice a week.' },
+  { id:11, name:'Canrobert (Oum el Bouaghi)', detail:'Algeria',                  date:'Mar 6, 1943',       lat:35.880, lon:7.110,    phase:'africa',      conf:'47th BG unit history; after Kasserine',
+    narrative:'After <strong>Rommel\u2019s Afrika Korps broke through at Kasserine Pass</strong> on 22 February 1943, the 47th BG flew eleven missions that single day, attacking advancing German armor at low altitude. Three aircrews were lost \u2014 the group\u2019s heaviest single-day casualties. This action earned the <strong>Distinguished Unit Citation</strong> that appears on Craighead\u2019s discharge paper. After the German advance was halted, the group withdrew here for rest and retraining, transitioning from low-level strafing to medium-altitude precision bombing with RAF bombardiers.' },
+  { id:12, name:'Th\u00e9lepte',                   detail:'Tunisia',                  date:'Mar 30, 1943',      lat:34.080, lon:8.150,    phase:'africa',      conf:'47th BG unit history; return to front',
+    narrative:'Return to the front. The austere landing ground at Th\u00e9lepte was one of the forward fields the group had operated from before the Kasserine crisis. German fighters regularly strafed the airfield. The group was now executing medium-altitude precision bombing missions against Axis positions in Tunisia.' },
+  { id:13, name:'Souk-el-Arba (Jendouba)',    detail:'Tunisia',                  date:'Apr 13, 1943',      lat:36.500, lon:8.780,    phase:'africa',      conf:'47th BG unit history; northern Tunisia',
+    narrative:'The 47th BG helped finish the Tunisian Campaign from this northern Tunisia base, achieving a record <strong>143 sorties in one day</strong> on 6 May 1943. The last Axis forces in North Africa surrendered on 13 May 1943.' },
+  { id:14, name:'Soliman',                    detail:'Tunisia',                  date:'~Jul 1, 1943',      lat:36.690, lon:10.490,   phase:'africa',      conf:'47th BG unit history; staging for Sicily',
+    narrative:'Staging area for the invasion of Sicily. Operation Husky, the Allied invasion, had begun on 9 July 1943. The 47th BG\u2019s air echelon would soon bomb targets from Malta while the ground echelon prepared to cross to the island.' },
+  { id:15, name:'Malta',                      detail:'Luqa or Hal Far',          date:'Jul 21, 1943',      lat:35.860, lon:14.490,   phase:'sicily',      conf:'47th BG unit history; air echelon ops base',
+    narrative:'The air echelon operated from Malta, the heavily bombed island fortress that had withstood years of Axis siege. From here the 47th BG supported the Sicily Campaign (9 July \u2013 17 August 1943).' },
+  { id:16, name:'Torrente Comunelli',         detail:'Sicily \u2014 south coast',     date:'Aug 9, 1943',       lat:36.990, lon:14.520,   phase:'sicily',      conf:'47th BG unit history',
+    narrative:'The ground echelon crossed to Sicily and set up at this south coast field. Each move meant packing an entire airfield\u2019s worth of equipment \u2014 bombs, fuel, tools, spare parts, tents, rations, communications gear \u2014 loading it onto trucks, convoying across difficult terrain, and setting up at the next primitive landing ground within days.' },
+  { id:17, name:'Gerbini',                    detail:'Sicily \u2014 Catania Plain',   date:'Aug 20, 1943',      lat:37.490, lon:14.720,   phase:'sicily',      conf:'47th BG unit history',
+    narrative:'From Gerbini on the Catania Plain, the 47th BG attacked German forces evacuating across the Strait of Messina. The 47th Bomb Group moved <strong>22 times in two and a half years</strong> of combat, averaging a new airfield roughly every five to six weeks. As Colonel Terrell wrote: <em>"When trucks finally became available to move everybody eastward, the aircraft were nearly all in place."</em>' },
+  { id:18, name:'Grottaglie',                 detail:'Italy \u2014 heel of the boot', date:'Sep 24, 1943',      lat:40.520, lon:17.400,   phase:'italy',       conf:'47th BG unit history',
+    narrative:'The Naples-Foggia Campaign (9 Sep 1943 \u2013 21 Jan 1944) began with Allied landings on mainland Italy. The 47th BG moved to the heel of the boot, beginning operations on the Italian peninsula. The ground echelon likely crossed by sea from eastern Sicily around the toe of Italy.' },
+  { id:19, name:'Vincenzo Airfield',          detail:'Foggia area',              date:'Oct 15, 1943',      lat:41.430, lon:15.540,   phase:'italy',       conf:'47th BG unit history',
+    narrative:'The Foggia complex of airfields was a strategic prize \u2014 it provided bases for the newly activated Fifteenth Air Force (strategic heavy bombers), while the Twelfth Air Force continued tactical operations. From Vincenzo, the 47th BG supported the grinding advance toward the Gustav Line and even conducted night supply drops to Yugoslav guerrillas across the Adriatic.' },
+  { id:20, name:'Vesuvius Airfield',          detail:'Near Terzigno',            date:'~Jan 1944',         lat:40.820, lon:14.430,   phase:'italy',       conf:'47th BG unit history; adjacent to volcano',
+    narrative:'Situated southeast of Naples directly adjacent to Mount Vesuvius. The group conducted intensive bridge and airfield attacks in support of the Anzio landings and the battles for Monte Cassino. The Rome-Arno Campaign (22 Jan \u2013 9 Sep 1944) encompassed some of the most brutal fighting in the Italian theater.' },
+  { id:21, name:'Capodichino, Naples',        detail:'Vesuvius eruption evac.',   date:'~Mar 22, 1944',     lat:40.880, lon:14.290,   phase:'italy',       conf:'47th BG unit history; Vesuvius eruption',
+    narrative:'On <strong>22 March 1944, Mount Vesuvius erupted violently</strong>. The group hurriedly evacuated to Capodichino, the Naples area airport. The nearby 340th Bombardment Group at Pompeii Airfield famously lost dozens of B-25s buried under volcanic ash. The eruption disrupted operations across the entire region.' },
+  { id:22, name:'Vesuvius Airfield (return)', detail:'Near Terzigno',            date:'~Apr 25, 1944',     lat:40.820, lon:14.430,   phase:'italy',       conf:'47th BG unit history',
+    narrative:'The group returned to Vesuvius Airfield after the eruption subsided, resuming operations in support of the stalled Italian front and the continuing battles around Anzio and Cassino.' },
+  { id:23, name:'Ponte Galeria',              detail:'Near Rome',                date:'~Jun 10, 1944',     lat:41.800, lon:12.350,   phase:'italy',       conf:'47th BG unit history; after Rome fell Jun 4',
+    narrative:'After <strong>Rome fell on 4 June 1944</strong>, the group moved rapidly north. For Craighead, this meant another urgent convoy \u2014 packing up the airfield and driving north through newly liberated territory to set up operations closer to the advancing front.' },
+  { id:24, name:'Ombrone Airfield',           detail:'Tuscany',                  date:'Jun 27, 1944',      lat:42.750, lon:11.100,   phase:'italy',       conf:'47th BG unit history',
+    narrative:'Continuing the rapid northward advance through Italy. The group would soon transfer to Corsica to prepare for the invasion of Southern France, leaving the Italian mainland temporarily.' },
+  { id:25, name:'Ghisonaccia',               detail:'Corsica',                  date:'Jul 11, 1944',      lat:42.000, lon:9.400,    phase:'corsica',     conf:'47th BG unit history; Op. Dragoon staging',
+    narrative:'From Corsica, the 47th BG prepared for and then supported <strong>Operation Dragoon</strong>, the Allied invasion of Southern France on 15 August 1944. The U.S. Seventh Army landed on the French Riviera coast and advanced rapidly northward up the Rh\u00f4ne Valley.' },
+  { id:26, name:'Salon-de-Provence',          detail:'France',                   date:'Sep 7, 1944',       lat:43.630, lon:5.100,    phase:'corsica',     conf:'47th BG unit history; only French base (~11 days)',
+    narrative:'The 47th\u2019s only base on French soil, occupied for roughly eleven days to support the ground advance through southern France. The urgency of operations was so great that A-20 aircraft were pressed into service as cargo carriers alongside the truck convoys \u2014 Colonel Terrell described the light bomber being <em>"called upon to perform yeoman service as a moving van."</em>' },
+  { id:27, name:'Follonica',                  detail:'Italy',                    date:'Sep 18, 1944',      lat:42.920, lon:10.760,   phase:'italy-final', conf:'47th BG unit history; return from France',
+    narrative:'Return to Italy as the focus shifted back to the stalled Italian front. The North Apennines Campaign (10 Sep 1944 \u2013 4 Apr 1945) began, with the 47th BG transitioning to <strong>night intruder operations</strong>, attacking German road and rail traffic under darkness.' },
+  { id:28, name:'Rosignano Airfield',         detail:'Tuscany',                  date:'~Oct 1944',         lat:43.390, lon:10.470,   phase:'italy-final', conf:'47th BG unit history; Tuscan coast',
+    narrative:'The group conducted road and rail interdiction from the Tuscan coast as Allied forces confronted the Gothic Line in the northern Apennines. The terrain was brutal, the weather terrible, and the German defenses formidable.' },
+  { id:29, name:'Grosseto',                   detail:'Italy',                    date:'Dec 11, 1944',      lat:42.760, lon:11.100,   phase:'italy-final', conf:'47th BG unit history; Gothic Line winter',
+    narrative:'Night intruder operations through the bitter winter months. The group attacked German road and rail traffic under darkness, trying to cut supply lines feeding the Gothic Line defenses. This was the longest and most grinding phase of the Italian campaign.' },
+  { id:30, name:'Pisa',                       detail:'Italy',                    date:'~Spring 1945',      lat:43.680, lon:10.390,   phase:'italy-final', conf:'47th BG unit history; Po Valley campaign',
+    narrative:'The group\u2019s final Italian base. During the <strong>Po Valley Campaign (5 Apr \u2013 8 May 1945)</strong>, the 47th maintained continuous operations for <strong>60 consecutive hours</strong> from 21\u201324 April, flying in bad weather over rugged terrain to destroy enemy transportation in the Po Valley and the Brenner Pass. This earned the group its <strong>second Distinguished Unit Citation</strong>. German forces in Italy surrendered on 2 May 1945.' },
+  { id:31, name:'Arrived USA',                detail:'Port unknown (likely NYC)', date:'Jul 9, 1945',       lat:40.689, lon:-74.045,  phase:'return',      conf:'Discharge paper (exact date)',
+    narrative:'Craighead returned to the United States on 9 July 1945 \u2014 two days before the 47th Bombardment Group officially arrived at Seymour Johnson Field. The group had been reassigned to prepare for redeployment to the Pacific for night pathfinder operations against Japan, flying radar-equipped A-26C Invaders painted black. Japan\u2019s surrender in August 1945 cancelled those plans.' },
+  { id:32, name:'Seymour Johnson Field',      detail:'Goldsboro, North Carolina', date:'~Jul 1945',         lat:35.339, lon:-77.961,  phase:'return',      conf:'123rd AAF Base Unit; separation processing',
+    narrative:'With the war over, Seymour Johnson Field transitioned to a separation center under the <strong>123rd AAF Base Unit</strong> \u2014 the same unit listed on Craighead\u2019s discharge paper. He was administratively transferred from the 47th Bombardment Group to this base unit for separation processing.' },
+  { id:33, name:'Camp Atterbury',             detail:'Indiana',                  date:'Sep 16, 1945',      lat:39.330, lon:-86.020,  phase:'return',      conf:'Discharge paper (exact); final separation',
+    narrative:'Final separation on 16 September 1945. Camp Atterbury, forty miles south of Indianapolis, was one of the Army\u2019s largest separation centers, processing up to <strong>2,574 soldiers per day</strong>. Craighead returned to the same state where he had been inducted four years and nearly three months earlier \u2014 having served as a truck driver across 22 airfields in seven countries, earning eight campaign credits and a Distinguished Unit Citation with one of the most continuously engaged American air units of the war.' }
+];
+
+// Which consecutive location pairs are sea crossings
+const SEA_SEGMENTS = new Set([
+  '6-9', '14-15', '15-16', '17-18', '24-25', '25-26', '26-27', '30-31'
+]);
+
+// Intermediate waypoints for sea routes that would cut through land
+const SEA_WAYPOINTS = {
+  '6-9': [   // Atlantic crossing
+    [-74.045, 40.689], [-66, 38.5], [-50, 36], [-35, 34.5], [-20, 33.8], [-7.590, 33.590]
+  ],
+  '17-18': [ // Around Italy's toe
+    [14.72, 37.49], [15.5, 37.0], [17.2, 37.3], [18.5, 39.0], [17.8, 40.2], [17.40, 40.52]
+  ],
+  '26-27': [ // France → Follonica via sea
+    [5.1, 43.63], [6.0, 43.0], [7.5, 42.3], [9.0, 41.8], [10.3, 42.3], [10.76, 42.92]
+  ],
+  '30-31': [ // Italy → USA return
+    [10.39, 43.68], [6, 41], [1, 38], [-5, 36.2], [-20, 34], [-40, 36], [-55, 38], [-74.045, 40.689]
+  ]
+};
+
+const MAP_LABELS = [
+  { text: 'MOROCCO',            lon: -5,    lat: 31.5,  size: 11 },
+  { text: 'ALGERIA',            lon: 2.5,   lat: 33.5,  size: 11 },
+  { text: 'TUNISIA',            lon: 9.2,   lat: 34,    size: 9 },
+  { text: 'LIBYA',              lon: 16,    lat: 30,    size: 10 },
+  { text: 'ITALY',              lon: 11.8,  lat: 43.5,  size: 11 },
+  { text: 'FRANCE',             lon: 2,     lat: 46.5,  size: 11 },
+  { text: 'SPAIN',              lon: -3.5,  lat: 39.8,  size: 11 },
+  { text: 'CORSICA',            lon: 9.1,   lat: 42.3,  size: 7.5, rotate: -15 },
+  { text: 'SARDINIA',           lon: 9.1,   lat: 40,    size: 7.5, rotate: -15 },
+  { text: 'SICILY',             lon: 14.1,  lat: 37.5,  size: 8 },
+  { text: 'Mediterranean Sea',  lon: 7,     lat: 37.5,  size: 13, water: true },
+  { text: 'Atlantic Ocean',     lon: -32,   lat: 36,    size: 14, water: true },
+  { text: 'Tyrrhenian Sea',     lon: 12,    lat: 39.8,  size: 9,  water: true },
+];
+
+
+// ════════════════════════════════════════════════════════════
+// SETUP
+// ════════════════════════════════════════════════════════════
+
+const svg = d3.select('#map');
+const container = document.getElementById('map-container');
+let width = container.clientWidth;
+let height = container.clientHeight;
+
+svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+const projection = d3.geoMercator();
+const path = d3.geoPath().projection(projection);
+
+// Fit projection to Mediterranean theater
+const theaterBounds = {
+  type: 'Feature',
+  geometry: {
+    type: 'Polygon',
+    coordinates: [[[-9, 30], [19, 30], [19, 47], [-9, 47], [-9, 30]]]
+  }
+};
+projection.fitExtent([[30, 20], [width - 30, height - 20]], theaterBounds);
+
+// Layers
+const gMain = svg.append('g').attr('id', 'main-group');
+const gOcean = gMain.append('g');
+const gGraticule = gMain.append('g');
+const gLand = gMain.append('g');
+const gBorders = gMain.append('g');
+const gLabels = gMain.append('g');
+const gRoutes = gMain.append('g');
+const gMarkers = gMain.append('g');
+
+// Zoom
+const zoomBehavior = d3.zoom()
+  .scaleExtent([0.25, 18])
+  .on('zoom', (event) => {
+    gMain.attr('transform', event.transform);
+    const k = event.transform.k;
+    // Counter-scale each marker group so they stay a fixed screen size
+    gMarkers.selectAll('.marker')
+      .attr('transform', function(d) {
+        const [x, y] = projection([d.lon, d.lat]);
+        return `translate(${x},${y}) scale(${1/k})`;
+      });
+    // Counter-scale map labels
+    gLabels.selectAll('.map-label')
+      .attr('transform', function(d) {
+        const [x, y] = projection([d.lon, d.lat]);
+        const rot = d.rotate ? ` rotate(${d.rotate})` : '';
+        return `translate(${x},${y}) scale(${1/k})${rot}`;
+      });
+  });
+
+svg.call(zoomBehavior);
+
+// Tooltip
+const tooltip = d3.select('#tooltip');
+
+
+// ════════════════════════════════════════════════════════════
+// BUILD SEGMENTS
+// ════════════════════════════════════════════════════════════
+
+function buildSegments() {
+  const segs = [];
+  for (let i = 0; i < LOCATIONS.length - 1; i++) {
+    const from = LOCATIONS[i];
+    const to = LOCATIONS[i + 1];
+    const key = `${from.id}-${to.id}`;
+    const isSea = SEA_SEGMENTS.has(key);
+    const waypoints = SEA_WAYPOINTS[key];
+
+    let coords;
+    if (waypoints) {
+      coords = waypoints;
+    } else {
+      coords = [[from.lon, from.lat], [to.lon, to.lat]];
+    }
+
+    segs.push({
+      from, to, isSea, coords, key,
+      phase: to.phase,
+      color: phaseMap[to.phase].color
+    });
+  }
+  return segs;
+}
+
+const SEGMENTS = buildSegments();
+
+
+// ════════════════════════════════════════════════════════════
+// DRAWING
+// ════════════════════════════════════════════════════════════
+
+function drawMap(world) {
+  const land = topojson.feature(world, world.objects.land);
+  const countries = topojson.feature(world, world.objects.countries);
+  const borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+
+  // Ocean sphere
+  gOcean.append('path')
+    .datum({ type: 'Sphere' })
+    .attr('class', 'sphere')
+    .attr('d', path);
+
+  // Graticule
+  const graticule = d3.geoGraticule().step([5, 5]);
+  gGraticule.append('path')
+    .datum(graticule())
+    .attr('class', 'graticule')
+    .attr('d', path);
+
+  // Land
+  gLand.selectAll('.land')
+    .data(countries.features)
+    .enter().append('path')
+    .attr('class', 'land')
+    .attr('d', path);
+
+  // Borders
+  gBorders.append('path')
+    .datum(borders)
+    .attr('class', 'border')
+    .attr('d', path);
+
+  // Map labels — positioned via translate so counter-scale works from the right origin
+  gLabels.selectAll('.map-label')
+    .data(MAP_LABELS)
+    .enter().append('text')
+    .attr('class', d => 'map-label' + (d.water ? ' water' : ''))
+    .attr('font-size', d => d.size + 'px')
+    .attr('transform', d => {
+      const [x, y] = projection([d.lon, d.lat]);
+      const rot = d.rotate ? ` rotate(${d.rotate})` : '';
+      return `translate(${x},${y})${rot}`;
+    })
+    .text(d => d.text);
+}
+
+function drawRoutes() {
+  SEGMENTS.forEach((seg, i) => {
+    const lineCoords = seg.coords;
+    const feature = {
+      type: 'Feature',
+      geometry: { type: 'LineString', coordinates: lineCoords }
+    };
+
+    gRoutes.append('path')
+      .datum(feature)
+      .attr('class', 'route-segment' + (seg.isSea ? ' sea' : ''))
+      .attr('d', path)
+      .attr('stroke', seg.color)
+      .attr('data-index', i);
+  });
+
+}
+
+function drawMarkers() {
+  const groups = gMarkers.selectAll('.marker')
+    .data(LOCATIONS)
+    .enter().append('g')
+    .attr('class', 'marker')
+    .attr('transform', d => {
+      const [x, y] = projection([d.lon, d.lat]);
+      return `translate(${x},${y})`;
+    });
+
+  // Pulse ring (hidden by default, shown during tour)
+  groups.append('circle')
+    .attr('class', 'marker-ring')
+    .attr('r', 11)
+    .attr('stroke', d => phaseMap[d.phase].color);
+
+  // Main circle
+  groups.append('circle')
+    .attr('class', 'marker-bg')
+    .attr('r', 11)
+    .attr('fill', d => phaseMap[d.phase].color);
+
+  // Number label
+  groups.append('text')
+    .attr('class', 'marker-label')
+    .text(d => d.id);
+
+  // Hover interactions
+  groups.on('mouseenter', function(event, d) {
+    const phase = phaseMap[d.phase];
+    tooltip.html(`
+      <div class="tt-phase" style="color:${phase.color}">${phase.name}</div>
+      <div class="tt-name">${d.name}</div>
+      <div class="tt-date">${d.date}${d.detail ? ' — ' + d.detail : ''}</div>
+      <div class="tt-note">${d.conf}</div>
+    `);
+    tooltip.style('display', 'block');
+    positionTooltip(event);
+
+    d3.select(this).select('.marker-bg')
+      .transition().duration(150).attr('r', 14);
+  })
+  .on('mousemove', (event) => positionTooltip(event))
+  .on('mouseleave', function() {
+    tooltip.style('display', 'none');
+    d3.select(this).select('.marker-bg')
+      .transition().duration(150).attr('r', 11);
+  })
+  .on('click', function(event, d) {
+    showInfoPanel(d);
+  });
+}
+
+function positionTooltip(event) {
+  const rect = container.getBoundingClientRect();
+  let x = event.clientX - rect.left + 14;
+  let y = event.clientY - rect.top - 10;
+  const ttNode = tooltip.node();
+  const tw = ttNode.offsetWidth;
+  const th = ttNode.offsetHeight;
+  if (x + tw > width - 10) x = x - tw - 28;
+  if (y + th > height - 10) y = height - th - 10;
+  if (y < 10) y = 10;
+  tooltip.style('left', x + 'px').style('top', y + 'px');
+}
+
+function showInfoPanel(d) {
+  const phase = phaseMap[d.phase];
+  const panel = d3.select('#info-panel');
+  panel.html(`
+    <button class="btn-close" onclick="document.getElementById('info-panel').style.display='none'">&times;</button>
+    <div class="phase-badge" style="background:${phase.color}33; color:${phase.color}; border:1px solid ${phase.color}55">${phase.name}</div>
+    <div class="loc-name">${d.name}</div>
+    <div class="loc-detail">${d.detail || ''}</div>
+    <div class="loc-date">${d.date}</div>
+    <div class="loc-conf">${d.conf}</div>
+    ${d.narrative ? `<div class="loc-narrative">${d.narrative}</div>` : ''}
+    <div class="loc-num">Stop #${d.id} of ${LOCATIONS[LOCATIONS.length - 1].id}</div>
+  `);
+  panel.style('display', 'block');
+  panel.node().scrollTop = 0;
+}
+
+
+// ════════════════════════════════════════════════════════════
+// LEGEND
+// ════════════════════════════════════════════════════════════
+
+function drawLegend() {
+  const el = document.getElementById('legend-phases');
+  PHASES.forEach(p => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="legend-dot" style="background:${p.color}"></span><span>${p.name}</span>`;
+    el.appendChild(item);
+  });
+}
+
+
+// ════════════════════════════════════════════════════════════
+// PRESET VIEWS
+// ════════════════════════════════════════════════════════════
+
+function zoomToBounds(lonMin, latMin, lonMax, latMax) {
+  const p0 = projection([lonMin, latMax]); // top-left
+  const p1 = projection([lonMax, latMin]); // bottom-right
+  const dx = p1[0] - p0[0];
+  const dy = p1[1] - p0[1];
+  const cx = (p0[0] + p1[0]) / 2;
+  const cy = (p0[1] + p1[1]) / 2;
+  const scale = 0.88 / Math.max(dx / width, dy / height);
+
+  svg.transition().duration(750).call(
+    zoomBehavior.transform,
+    d3.zoomIdentity
+      .translate(width / 2, height / 2)
+      .scale(scale)
+      .translate(-cx, -cy)
+  );
+  setActiveBtn(null);
+}
+
+function setActiveBtn(id) {
+  document.querySelectorAll('.controls button').forEach(b => b.classList.remove('active'));
+  if (id) document.getElementById(id).classList.add('active');
+}
+
+function zoomToMed() {
+  // Casablanca to Grottaglie, with some padding
+  zoomToBounds(-9, 32, 19, 45);
+  setActiveBtn('btn-med');
+}
+
+function zoomToAfrica() {
+  // Casablanca through Soliman
+  zoomToBounds(-9, 32, 12, 38);
+  setActiveBtn('btn-africa');
+}
+
+function zoomToItaly() {
+  // Malta through Pisa/Corsica/France
+  zoomToBounds(4, 35, 19, 44.5);
+  setActiveBtn('btn-italy');
+}
+
+function zoomToFull() {
+  const pts = LOCATIONS.map(l => projection([l.lon, l.lat]));
+  const x0 = d3.min(pts, d => d[0]) - 40;
+  const y0 = d3.min(pts, d => d[1]) - 40;
+  const x1 = d3.max(pts, d => d[0]) + 40;
+  const y1 = d3.max(pts, d => d[1]) + 40;
+
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const scale = 0.9 / Math.max(dx / width, dy / height);
+
+  svg.transition().duration(750).call(
+    zoomBehavior.transform,
+    d3.zoomIdentity
+      .translate(width / 2, height / 2)
+      .scale(scale)
+      .translate(-cx, -cy)
+  );
+  setActiveBtn('btn-full');
+}
+
+function zoomToLocation(loc, scale) {
+  const [x, y] = projection([loc.lon, loc.lat]);
+  const k = scale || 3;
+  svg.transition().duration(800).call(
+    zoomBehavior.transform,
+    d3.zoomIdentity
+      .translate(width / 2, height / 2)
+      .scale(k)
+      .translate(-x, -y)
+  );
+}
+
+
+// ════════════════════════════════════════════════════════════
+// ANIMATED TOUR
+// ════════════════════════════════════════════════════════════
+
+let tourState = {
+  playing: false,
+  index: 0,
+  timer: null
+};
+
+function getStopBounds(index) {
+  const loc = LOCATIONS[index];
+  const nearby = [loc];
+
+  // Include previous/next locations if reasonably close
+  if (index > 0) {
+    const prev = LOCATIONS[index - 1];
+    if (Math.abs(prev.lon - loc.lon) < 12 && Math.abs(prev.lat - loc.lat) < 8) {
+      nearby.push(prev);
+    }
+  }
+  if (index < LOCATIONS.length - 1) {
+    const next = LOCATIONS[index + 1];
+    if (Math.abs(next.lon - loc.lon) < 12 && Math.abs(next.lat - loc.lat) < 8) {
+      nearby.push(next);
+    }
+  }
+
+  let lonMin = d3.min(nearby, d => d.lon);
+  let lonMax = d3.max(nearby, d => d.lon);
+  let latMin = d3.min(nearby, d => d.lat);
+  let latMax = d3.max(nearby, d => d.lat);
+
+  // Ensure minimum extent so we don't zoom absurdly tight
+  const minExt = 4;
+  const lonMid = (lonMin + lonMax) / 2;
+  const latMid = (latMin + latMax) / 2;
+  if (lonMax - lonMin < minExt) { lonMin = lonMid - minExt / 2; lonMax = lonMid + minExt / 2; }
+  if (latMax - latMin < minExt) { latMin = latMid - minExt / 2; latMax = latMid + minExt / 2; }
+
+  // Padding
+  const pad = 1.2;
+  return [lonMin - pad, latMin - pad, lonMax + pad, latMax + pad];
+}
+
+function getSpeed() {
+  return parseInt(document.getElementById('speed-select').value, 10);
+}
+
+function startTour() {
+  tourState.playing = true;
+  document.getElementById('btn-tour').innerHTML = '&#9646;&#9646; Pause';
+  document.getElementById('btn-tour').classList.add('active');
+
+  // If at the end, restart
+  if (tourState.index >= LOCATIONS.length) tourState.index = 0;
+
+  tourStep();
+}
+
+function pauseTour() {
+  tourState.playing = false;
+  if (tourState.timer) clearTimeout(tourState.timer);
+  document.getElementById('btn-tour').innerHTML = '&#9654; Tour';
+  document.getElementById('btn-tour').classList.remove('active');
+
+  // Remove all pulse rings
+  gMarkers.selectAll('.marker-ring').classed('active', false);
+}
+
+function tourStep() {
+  if (!tourState.playing) return;
+  if (tourState.index >= LOCATIONS.length) {
+    pauseTour();
+    tourState.index = 0;
+    document.getElementById('tour-status').textContent = 'Tour complete';
+    zoomToMed();
+    return;
+  }
+
+  const loc = LOCATIONS[tourState.index];
+  const phase = phaseMap[loc.phase];
+
+  // Update progress
+  const pct = ((tourState.index + 1) / LOCATIONS.length) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('tour-status').textContent = `${loc.date} — ${loc.name}`;
+
+  // Show info panel
+  showInfoPanel(loc);
+
+  // Highlight current marker
+  gMarkers.selectAll('.marker-ring').classed('active', false);
+  gMarkers.selectAll('.marker')
+    .filter((d, i) => i === tourState.index)
+    .select('.marker-ring')
+    .classed('active', true);
+
+  // Zoom to frame the current stop with nearby context
+  const bounds = getStopBounds(tourState.index);
+  zoomToBounds(...bounds);
+
+  tourState.index++;
+  tourState.timer = setTimeout(tourStep, getSpeed());
+}
+
+function toggleTour() {
+  if (tourState.playing) {
+    pauseTour();
+  } else {
+    startTour();
+  }
+}
+
+
+// ════════════════════════════════════════════════════════════
+// EVENT LISTENERS
+// ════════════════════════════════════════════════════════════
+
+document.getElementById('btn-med').addEventListener('click', zoomToMed);
+document.getElementById('btn-africa').addEventListener('click', zoomToAfrica);
+document.getElementById('btn-italy').addEventListener('click', zoomToItaly);
+document.getElementById('btn-full').addEventListener('click', zoomToFull);
+document.getElementById('btn-tour').addEventListener('click', toggleTour);
+
+// Click on progress bar to jump
+document.getElementById('progress-container').addEventListener('click', function(e) {
+  const rect = this.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  const idx = Math.round(pct * (LOCATIONS.length - 1));
+  tourState.index = Math.max(0, Math.min(idx, LOCATIONS.length - 1));
+  const loc = LOCATIONS[tourState.index];
+  document.getElementById('progress-fill').style.width = ((tourState.index + 1) / LOCATIONS.length * 100) + '%';
+  document.getElementById('tour-status').textContent = `${loc.date} — ${loc.name}`;
+  showInfoPanel(loc);
+  zoomToBounds(...getStopBounds(tourState.index));
+
+  // Highlight
+  gMarkers.selectAll('.marker-ring').classed('active', false);
+  gMarkers.selectAll('.marker')
+    .filter((d, i) => i === tourState.index)
+    .select('.marker-ring')
+    .classed('active', true);
+});
+
+// Close info panel when clicking on empty map area
+svg.on('click', function(event) {
+  if (event.target === svg.node() || event.target.classList.contains('sphere') ||
+      event.target.classList.contains('land') || event.target.classList.contains('graticule')) {
+    d3.select('#info-panel').style('display', 'none');
+  }
+});
+
+// Handle resize
+window.addEventListener('resize', () => {
+  width = container.clientWidth;
+  height = container.clientHeight;
+  svg.attr('viewBox', `0 0 ${width} ${height}`);
+});
+
+
+// ════════════════════════════════════════════════════════════
+// INITIALIZE
+// ════════════════════════════════════════════════════════════
+
+drawLegend();
+
+d3.json('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
+  .then(world => {
+    drawMap(world);
+    drawRoutes();
+    drawMarkers();
+
+    // Set initial view to Mediterranean and fade out loading
+    zoomToMed();
+    const loading = document.getElementById('loading');
+    loading.classList.add('fade-out');
+    setTimeout(() => loading.style.display = 'none', 600);
+  })
+  .catch(err => {
+    console.error('Failed to load map data:', err);
+    document.getElementById('loading').textContent = 'Failed to load map. Check internet connection.';
+  });
+</script>
+</body>
+</html>
