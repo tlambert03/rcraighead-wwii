@@ -250,6 +250,35 @@ svg#map {
   padding-top: 10px;
   border-top: 1px solid #2a2520;
 }
+#info-panel .loc-images {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+#info-panel .loc-img-wrap {
+  border: 1px solid #2a2520;
+  border-radius: 2px;
+  overflow: hidden;
+  background: #1a1510;
+}
+#info-panel .loc-img-wrap img {
+  width: 100%;
+  display: block;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+#info-panel .loc-img-wrap img:hover { opacity: 0.85; }
+#info-panel .loc-img-caption {
+  font-size: 9.5px;
+  color: #7a7060;
+  padding: 5px 8px;
+  line-height: 1.4;
+}
+#info-panel .loc-img-caption .img-credit {
+  color: #5a5248;
+  font-style: italic;
+}
 #info-panel .loc-narrative em { color: #c4b898; font-style: italic; }
 #info-panel .loc-narrative strong { color: #d4c5a0; font-weight: normal; }
 #info-panel .btn-close {
@@ -474,43 +503,84 @@ const phaseMap = Object.fromEntries(PHASES.map(p => [p.id, p]));
 
 const LOCATIONS = [
   { id:1,  name:'Fort Benjamin Harrison',     detail:'Indiana',                  date:'Jun 25, 1941',      lat:39.867, lon:-86.023,  phase:'usa',         conf:'Discharge paper (exact)',
-    narrative:'Craighead was inducted on 25 June 1941 through Selective Service Local Board No. 3, Allen County, Indiana \u2014 the Fort Wayne area. He entered active service the same day, six months before Pearl Harbor, during the massive peacetime expansion of the Army. His MOS, <strong>345 (Truck Driver, Light)</strong>, designated a soldier qualified to drive vehicles of two-and-a-half-ton capacity or less, responsible for transporting personnel and equipment, performing vehicle maintenance, operating in convoy under blackout conditions, and reading maps and overlays.' },
+    narrative:'Craighead was inducted on 25 June 1941 through Selective Service Local Board No. 3, Allen County, Indiana \u2014 the Fort Wayne area. He entered active service the same day, six months before Pearl Harbor, during the massive peacetime expansion of the Army. His MOS, <strong>345 (Truck Driver, Light)</strong>, designated a soldier qualified to drive vehicles of two-and-a-half-ton capacity or less, responsible for transporting personnel and equipment, performing vehicle maintenance, operating in convoy under blackout conditions, and reading maps and overlays.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/8/82/47thbg-patch.jpg', caption:'47th Bombardment Group insignia', credit:'USAF / Public domain' }
+    ] },
   { id:2,  name:'Hammer Field',               detail:'Fresno, California',       date:'~Aug 1941',         lat:36.773, lon:-119.718, phase:'usa',         conf:'47th BG unit history (approximate)',
     narrative:'The 47th Bombardment Group moved through several stateside bases during the eighteen months between Craighead\u2019s induction and overseas departure. Whether he joined the 47th BG at one of these training stations or was assigned as a replacement filler during the deployment phase cannot be determined from available records.' },
   { id:3,  name:'Will Rogers Field',          detail:'Oklahoma City',            date:'~Feb 1942',         lat:35.393, lon:-97.601,  phase:'usa',         conf:'47th BG unit history (approximate)',
-    narrative:'The 47th BG continued stateside training, preparing for eventual overseas deployment. The group flew Douglas A-20 Havocs \u2014 twin-engine light attack bombers designed for low-altitude strafing and medium-altitude precision bombing.' },
+    narrative:'The 47th BG continued stateside training, preparing for eventual overseas deployment. The group flew Douglas A-20 Havocs \u2014 twin-engine light attack bombers designed for low-altitude strafing and medium-altitude precision bombing.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/8/83/A-20_Havoc.jpg', caption:'Douglas A-20C Havoc at Langley Field, Virginia, July 1942 \u2014 the type flown by the 47th BG', credit:'USAF / Public domain' }
+    ] },
   { id:4,  name:'Greensboro-High Point AAF',  detail:'North Carolina',           date:'~Jul 1942',         lat:36.098, lon:-79.937,  phase:'usa',         conf:'47th BG unit history (approximate)',
     narrative:'The group conducted final pre-deployment training during the Carolina Maneuvers, living in tents in pine woods. By January 1943, Craighead was clearly part of the group\u2019s personnel pipeline heading overseas.' },
   { id:5,  name:'Fort Dix',                   detail:'New Jersey',               date:'~Jan 12\u201313, 1943',  lat:40.016, lon:-74.583,  phase:'usa',         conf:'47th BG unit history (staging)',
-    narrative:'The Second Ground Echelon \u2014 15 officers and 342 enlisted men \u2014 staged at Fort Dix before boarding the SS Monterey at the New York Port of Embarkation.' },
+    narrative:'The Second Ground Echelon \u2014 15 officers and 342 enlisted men \u2014 staged at Fort Dix before boarding the SS Monterey at the New York Port of Embarkation.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/0/02/The_%22Monterey%22_passenger_liner_of_the_Matson_Line%2C_coming_in_to_dock%2C_during_World_War_II_%28AM_78422-1%29.jpg', caption:'SS Monterey (USAT Monterey) \u2014 the troopship that carried Craighead\u2019s echelon across the Atlantic in Convoy UGF-4', credit:'Auckland Museum / CC BY 4.0' }
+    ] },
   { id:6,  name:'New York Harbor',             detail:'Port of Embarkation',      date:'Jan 14, 1943',      lat:40.689, lon:-74.045,  phase:'atlantic',    conf:'Discharge paper + convoy records',
-    narrative:'The SS Monterey was a Matson Line luxury liner \u2014 originally built for Pacific cruise service in 1932 \u2014 refitted to carry approximately 3,500 troops. She sailed as part of <strong>Convoy UGF-4</strong>, a fast troop convoy of eighteen ships escorted by the battleship USS Texas, the cruiser USS Brooklyn, and roughly ten destroyers. No ships from any UGF fast convoy were lost to enemy action during the entire war \u2014 all 382 ships in 26 convoys survived.' },
+    narrative:'The SS Monterey was a Matson Line luxury liner \u2014 originally built for Pacific cruise service in 1932 \u2014 refitted to carry approximately 3,500 troops. She sailed as part of <strong>Convoy UGF-4</strong>, a fast troop convoy of eighteen ships escorted by the battleship USS Texas, the cruiser USS Brooklyn, and roughly ten destroyers. No ships from any UGF fast convoy were lost to enemy action during the entire war \u2014 all 382 ships in 26 convoys survived.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/6/6b/StateLibQld_1_141823_Monterey_%28ship%29.jpg', caption:'SS Monterey in her pre-war Matson Line livery \u2014 converted to carry ~3,500 troops for wartime service', credit:'State Library of Queensland / Public domain' }
+    ] },
   { id:9,  name:'Casablanca',                 detail:'French Morocco',           date:'~Jan 25\u201326, 1943',  lat:33.590, lon:-7.590,   phase:'africa',      conf:'47th BG + convoy records (high confidence)',
-    narrative:'The convoy crossed the Atlantic in approximately twelve days and split near the Strait of Gibraltar. Section Two, including the Monterey, proceeded to Casablanca. The unit history describes the moment: <em>"Land was sighted in the morning of the 25th, and it took the rest of the day to ease the convoy into Casablanca harbor. By 1800 the transports were docked and at 1930 the officers and men of the 47th disembarked."</em> The main body of the 47th BG had already moved forward over 1,200 miles east.' },
+    narrative:'The convoy crossed the Atlantic in approximately twelve days and split near the Strait of Gibraltar. Section Two, including the Monterey, proceeded to Casablanca. The unit history describes the moment: <em>"Land was sighted in the morning of the 25th, and it took the rest of the day to ease the convoy into Casablanca harbor. By 1800 the transports were docked and at 1930 the officers and men of the 47th disembarked."</em> The main body of the 47th BG had already moved forward over 1,200 miles east.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/6/63/Aerial_view_of_Casablanca_harbour_in_1942.jpg', caption:'Aerial view of Casablanca harbor, 1942 \u2014 the sunken ship and French battleship Jean Bart are visible', credit:'US Navy / Public domain' }
+    ] },
   { id:10, name:'Youks-les-Bains',            detail:'Algeria',                  date:'~mid-Feb 1943',     lat:34.470, lon:7.950,    phase:'africa',      conf:'47th BG unit history; near Tunisian border',
-    narrative:'Forward airfield near the Tunisian border where the 47th BG had been flying combat missions since mid-December 1942. Craighead and the Second Ground Echelon were trucked eastward across Morocco and Algeria \u2014 through the Atlas foothills, the high plateau, and the bleak landscapes of eastern Algeria. Supplies arrived mainly by C-47 transport, bombs were so scarce that pilots flew individually back to Algiers to scrounge loads, and German fighters strafed the airfield roughly twice a week.' },
+    narrative:'Forward airfield near the Tunisian border where the 47th BG had been flying combat missions since mid-December 1942. Craighead and the Second Ground Echelon were trucked eastward across Morocco and Algeria \u2014 through the Atlas foothills, the high plateau, and the bleak landscapes of eastern Algeria. Supplies arrived mainly by C-47 transport, bombs were so scarce that pilots flew individually back to Algiers to scrounge loads, and German fighters strafed the airfield roughly twice a week.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/c/c5/YOUKS-LES-BAINS_%281942-1943%29.jpg', caption:'Youks-les-Bains airfield, 1942\u20131943 \u2014 the austere forward field near the Tunisian border', credit:'US Army / Public domain' }
+    ] },
   { id:11, name:'Canrobert (Oum el Bouaghi)', detail:'Algeria',                  date:'Mar 6, 1943',       lat:35.880, lon:7.110,    phase:'africa',      conf:'47th BG unit history; after Kasserine',
-    narrative:'After <strong>Rommel\u2019s Afrika Korps broke through at Kasserine Pass</strong> on 22 February 1943, the 47th BG flew eleven missions that single day, attacking advancing German armor at low altitude. Three aircrews were lost \u2014 the group\u2019s heaviest single-day casualties. This action earned the <strong>Distinguished Unit Citation</strong> that appears on Craighead\u2019s discharge paper. After the German advance was halted, the group withdrew here for rest and retraining, transitioning from low-level strafing to medium-altitude precision bombing with RAF bombardiers.' },
+    narrative:'After <strong>Rommel\u2019s Afrika Korps broke through at Kasserine Pass</strong> on 22 February 1943, the 47th BG flew eleven missions that single day, attacking advancing German armor at low altitude. Three aircrews were lost \u2014 the group\u2019s heaviest single-day casualties. This action earned the <strong>Distinguished Unit Citation</strong> that appears on Craighead\u2019s discharge paper. After the German advance was halted, the group withdrew here for rest and retraining, transitioning from low-level strafing to medium-altitude precision bombing with RAF bombardiers.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/6/64/Kasserine_Pass.jpg', caption:'U.S. troops clearing Kasserine Pass, 26 Feb 1943 \u2014 the 47th BG flew 11 missions on 22 Feb attacking German armor advancing through this gap', credit:'US Army Signal Corps / Public domain' },
+      { url:'https://upload.wikimedia.org/wikipedia/commons/0/00/1stArmorDivKasserineTunisia1943.jpg', caption:'1st Armored Division M3 Grant tank advancing to Kasserine, 1943', credit:'US Army / Public domain' }
+    ] },
   { id:12, name:'Th\u00e9lepte',                   detail:'Tunisia',                  date:'Mar 30, 1943',      lat:34.080, lon:8.150,    phase:'africa',      conf:'47th BG unit history; return to front',
-    narrative:'Return to the front. The austere landing ground at Th\u00e9lepte was one of the forward fields the group had operated from before the Kasserine crisis. German fighters regularly strafed the airfield. The group was now executing medium-altitude precision bombing missions against Axis positions in Tunisia.' },
+    narrative:'Return to the front. The austere landing ground at Th\u00e9lepte was one of the forward fields the group had operated from before the Kasserine crisis. German fighters regularly strafed the airfield. The group was now executing medium-altitude precision bombing missions against Axis positions in Tunisia.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/4/42/31fg-thelepte-tunisa.jpg', caption:'Th\u00e9lepte Airfield, Tunisia, 1943 \u2014 one of the austere forward landing grounds used by Allied air units', credit:'USAAF / Public domain' }
+    ] },
   { id:13, name:'Souk-el-Arba (Jendouba)',    detail:'Tunisia',                  date:'Apr 13, 1943',      lat:36.500, lon:8.780,    phase:'africa',      conf:'47th BG unit history; northern Tunisia',
     narrative:'The 47th BG helped finish the Tunisian Campaign from this northern Tunisia base, achieving a record <strong>143 sorties in one day</strong> on 6 May 1943. The last Axis forces in North Africa surrendered on 13 May 1943.' },
   { id:14, name:'Soliman',                    detail:'Tunisia',                  date:'~Jul 1, 1943',      lat:36.690, lon:10.490,   phase:'africa',      conf:'47th BG unit history; staging for Sicily',
     narrative:'Staging area for the invasion of Sicily. Operation Husky, the Allied invasion, had begun on 9 July 1943. The 47th BG\u2019s air echelon would soon bomb targets from Malta while the ground echelon prepared to cross to the island.' },
   { id:15, name:'Malta',                      detail:'Luqa or Hal Far',          date:'Jul 21, 1943',      lat:35.860, lon:14.490,   phase:'sicily',      conf:'47th BG unit history; air echelon ops base',
-    narrative:'The air echelon operated from Malta, the heavily bombed island fortress that had withstood years of Axis siege. From here the 47th BG supported the Sicily Campaign (9 July \u2013 17 August 1943).' },
+    narrative:'The air echelon operated from Malta, the heavily bombed island fortress that had withstood years of Axis siege. From here the 47th BG supported the Sicily Campaign (9 July \u2013 17 August 1943).',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/6/69/Luqa_airfield_Malta_aerial_photo_1941.jpg', caption:'Aerial view of Luqa airfield, Malta \u2014 likely base for the 47th BG air echelon during the Sicily campaign', credit:'RAF / Public domain' }
+    ] },
   { id:16, name:'Torrente Comunelli',         detail:'Sicily \u2014 south coast',     date:'Aug 9, 1943',       lat:36.990, lon:14.520,   phase:'sicily',      conf:'47th BG unit history',
     narrative:'The ground echelon crossed to Sicily and set up at this south coast field. Each move meant packing an entire airfield\u2019s worth of equipment \u2014 bombs, fuel, tools, spare parts, tents, rations, communications gear \u2014 loading it onto trucks, convoying across difficult terrain, and setting up at the next primitive landing ground within days.' },
   { id:17, name:'Gerbini',                    detail:'Sicily \u2014 Catania Plain',   date:'Aug 20, 1943',      lat:37.490, lon:14.720,   phase:'sicily',      conf:'47th BG unit history',
-    narrative:'From Gerbini on the Catania Plain, the 47th BG attacked German forces evacuating across the Strait of Messina. The 47th Bomb Group moved <strong>22 times in two and a half years</strong> of combat, averaging a new airfield roughly every five to six weeks. As Colonel Terrell wrote: <em>"When trucks finally became available to move everybody eastward, the aircraft were nearly all in place."</em>' },
+    narrative:'From Gerbini on the Catania Plain, the 47th BG attacked German forces evacuating across the Strait of Messina. The 47th Bomb Group moved <strong>22 times in two and a half years</strong> of combat, averaging a new airfield roughly every five to six weeks. As Colonel Terrell wrote: <em>"When trucks finally became available to move everybody eastward, the aircraft were nearly all in place."</em>',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/f/fe/80-G-54629_Sicily_Operation%2C_July-August_1943.jpg', caption:'Allied landing operations on Sicily, July\u2013August 1943', credit:'US Navy / Public domain' }
+    ] },
   { id:18, name:'Grottaglie',                 detail:'Italy \u2014 heel of the boot', date:'Sep 24, 1943',      lat:40.520, lon:17.400,   phase:'italy',       conf:'47th BG unit history',
     narrative:'The Naples-Foggia Campaign (9 Sep 1943 \u2013 21 Jan 1944) began with Allied landings on mainland Italy. The 47th BG moved to the heel of the boot, beginning operations on the Italian peninsula. The ground echelon likely crossed by sea from eastern Sicily around the toe of Italy.' },
   { id:19, name:'Vincenzo Airfield',          detail:'Foggia area',              date:'Oct 15, 1943',      lat:41.430, lon:15.540,   phase:'italy',       conf:'47th BG unit history',
-    narrative:'The Foggia complex of airfields was a strategic prize \u2014 it provided bases for the newly activated Fifteenth Air Force (strategic heavy bombers), while the Twelfth Air Force continued tactical operations. From Vincenzo, the 47th BG supported the grinding advance toward the Gustav Line and even conducted night supply drops to Yugoslav guerrillas across the Adriatic.' },
+    narrative:'The Foggia complex of airfields was a strategic prize \u2014 it provided bases for the newly activated Fifteenth Air Force (strategic heavy bombers), while the Twelfth Air Force continued tactical operations. From Vincenzo, the 47th BG supported the grinding advance toward the Gustav Line and even conducted night supply drops to Yugoslav guerrillas across the Adriatic.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/b/b9/Twelfth_Air_Force_-_Emblem_%28World_War_II%29.png', caption:'Twelfth Air Force emblem \u2014 the 47th BG\u2019s parent organization throughout the Mediterranean campaign', credit:'USAF / Public domain' }
+    ] },
   { id:20, name:'Vesuvius Airfield',          detail:'Near Terzigno',            date:'~Jan 1944',         lat:40.820, lon:14.430,   phase:'italy',       conf:'47th BG unit history; adjacent to volcano',
-    narrative:'Situated southeast of Naples directly adjacent to Mount Vesuvius. The group conducted intensive bridge and airfield attacks in support of the Anzio landings and the battles for Monte Cassino. The Rome-Arno Campaign (22 Jan \u2013 9 Sep 1944) encompassed some of the most brutal fighting in the Italian theater.' },
+    narrative:'Situated southeast of Naples directly adjacent to Mount Vesuvius. The group conducted intensive bridge and airfield attacks in support of the Anzio landings and the battles for Monte Cassino. The Rome-Arno Campaign (22 Jan \u2013 9 Sep 1944) encompassed some of the most brutal fighting in the Italian theater.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/2/20/Douglas_A-20B-DL_Havoc_in_flight%2C_in_1943_%28fsa.8b09814%29.jpg', caption:'Douglas A-20 Havoc in flight, 1943 \u2014 the type flown by the 47th BG on bridge and airfield attacks', credit:'Library of Congress / Public domain' }
+    ] },
   { id:21, name:'Capodichino, Naples',        detail:'Vesuvius eruption evac.',   date:'~Mar 22, 1944',     lat:40.880, lon:14.290,   phase:'italy',       conf:'47th BG unit history; Vesuvius eruption',
-    narrative:'On <strong>22 March 1944, Mount Vesuvius erupted violently</strong>. The group hurriedly evacuated to Capodichino, the Naples area airport. The nearby 340th Bombardment Group at Pompeii Airfield famously lost dozens of B-25s buried under volcanic ash. The eruption disrupted operations across the entire region.' },
+    narrative:'On <strong>22 March 1944, Mount Vesuvius erupted violently</strong>. The group hurriedly evacuated to Capodichino, the Naples area airport. The nearby 340th Bombardment Group at Pompeii Airfield famously lost dozens of B-25s buried under volcanic ash. The eruption disrupted operations across the entire region.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/1/18/Vesuvius_eruption_1944.jpg', caption:'American soldiers watch the eruption of Mount Vesuvius, March 1944', credit:'US Army / Public domain' },
+      { url:'https://upload.wikimedia.org/wikipedia/commons/3/34/North_American_B-25_after_1944_Mount_Versuvius_eruption_at_Pompeii_Airfield.jpg', caption:'B-25 Mitchell destroyed by volcanic ash at nearby Pompeii Airfield \u2014 the 47th BG evacuated before suffering similar losses', credit:'USAAF / Public domain' }
+    ] },
   { id:22, name:'Vesuvius Airfield (return)', detail:'Near Terzigno',            date:'~Apr 25, 1944',     lat:40.820, lon:14.430,   phase:'italy',       conf:'47th BG unit history',
     narrative:'The group returned to Vesuvius Airfield after the eruption subsided, resuming operations in support of the stalled Italian front and the continuing battles around Anzio and Cassino.' },
   { id:23, name:'Ponte Galeria',              detail:'Near Rome',                date:'~Jun 10, 1944',     lat:41.800, lon:12.350,   phase:'italy',       conf:'47th BG unit history; after Rome fell Jun 4',
@@ -518,9 +588,15 @@ const LOCATIONS = [
   { id:24, name:'Ombrone Airfield',           detail:'Tuscany',                  date:'Jun 27, 1944',      lat:42.750, lon:11.100,   phase:'italy',       conf:'47th BG unit history',
     narrative:'Continuing the rapid northward advance through Italy. The group would soon transfer to Corsica to prepare for the invasion of Southern France, leaving the Italian mainland temporarily.' },
   { id:25, name:'Ghisonaccia',               detail:'Corsica',                  date:'Jul 11, 1944',      lat:42.000, lon:9.400,    phase:'corsica',     conf:'47th BG unit history; Op. Dragoon staging',
-    narrative:'From Corsica, the 47th BG prepared for and then supported <strong>Operation Dragoon</strong>, the Allied invasion of Southern France on 15 August 1944. The U.S. Seventh Army landed on the French Riviera coast and advanced rapidly northward up the Rh\u00f4ne Valley.' },
+    narrative:'From Corsica, the 47th BG prepared for and then supported <strong>Operation Dragoon</strong>, the Allied invasion of Southern France on 15 August 1944. The U.S. Seventh Army landed on the French Riviera coast and advanced rapidly northward up the Rh\u00f4ne Valley.',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/4/49/Operation_Dragoon_invasion_fleet_1944.jpg', caption:'Operation Dragoon invasion fleet off the French Mediterranean coast, August 1944', credit:'US Navy / Public domain' }
+    ] },
   { id:26, name:'Salon-de-Provence',          detail:'France',                   date:'Sep 7, 1944',       lat:43.630, lon:5.100,    phase:'corsica',     conf:'47th BG unit history; only French base (~11 days)',
-    narrative:'The 47th\u2019s only base on French soil, occupied for roughly eleven days to support the ground advance through southern France. The urgency of operations was so great that A-20 aircraft were pressed into service as cargo carriers alongside the truck convoys \u2014 Colonel Terrell described the light bomber being <em>"called upon to perform yeoman service as a moving van."</em>' },
+    narrative:'The 47th\u2019s only base on French soil, occupied for roughly eleven days to support the ground advance through southern France. The urgency of operations was so great that A-20 aircraft were pressed into service as cargo carriers alongside the truck convoys \u2014 Colonel Terrell described the light bomber being <em>"called upon to perform yeoman service as a moving van."</em>',
+    images:[
+      { url:'https://upload.wikimedia.org/wikipedia/commons/c/c3/80-G-K-2112_Invasion_of_Southern_France%2C_August_1944.jpg', caption:'Allied supplies landing on the beach at Fr\u00e9jus, D+5, 20 August 1944 \u2014 the 47th BG provided air support for this advance', credit:'US Navy / Public domain' }
+    ] },
   { id:27, name:'Follonica',                  detail:'Italy',                    date:'Sep 18, 1944',      lat:42.920, lon:10.760,   phase:'italy-final', conf:'47th BG unit history; return from France',
     narrative:'Return to Italy as the focus shifted back to the stalled Italian front. The North Apennines Campaign (10 Sep 1944 \u2013 4 Apr 1945) began, with the 47th BG transitioning to <strong>night intruder operations</strong>, attacking German road and rail traffic under darkness.' },
   { id:28, name:'Rosignano Airfield',         detail:'Tuscany',                  date:'~Oct 1944',         lat:43.390, lon:10.470,   phase:'italy-final', conf:'47th BG unit history; Tuscan coast',
@@ -812,6 +888,13 @@ function showInfoPanel(d) {
     <div class="loc-date">${d.date}</div>
     <div class="loc-conf">${d.conf}</div>
     ${d.narrative ? `<div class="loc-narrative">${d.narrative}</div>` : ''}
+    ${d.images ? `<div class="loc-images">${d.images.map(img =>
+      `<div class="loc-img-wrap">
+        <img src="${img.url}" alt="${img.caption}" loading="lazy"
+             onerror="this.parentElement.style.display='none'">
+        <div class="loc-img-caption">${img.caption}<br><span class="img-credit">${img.credit}</span></div>
+      </div>`
+    ).join('')}</div>` : ''}
     <div class="loc-num">Stop #${d.id} of ${LOCATIONS[LOCATIONS.length - 1].id}</div>
   `);
   panel.style('display', 'block');
